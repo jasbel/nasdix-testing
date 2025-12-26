@@ -1,0 +1,311 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+// Mock data for admin dashboard
+const stats = {
+	productoresPendientes: 2,
+	productoresAprobados: 3,
+	productosActivos: 6,
+	pedidosTotales: 1,
+};
+
+const productoresPendientes = [
+	{
+		id: 'prod-004',
+		nombre_taller: 'Taller de Costura Ana',
+		descripcion: 'Confección de vestidos de novia y trajes de gala',
+		ubicacion: 'Sucre, Centro',
+		usuario_nombre: 'Ana López',
+		usuario_whatsapp: '+591 74444444',
+		creado_en: new Date('2024-01-10'),
+	},
+	{
+		id: 'prod-005',
+		nombre_taller: 'Modas Juveniles',
+		descripcion: 'Ropa casual y moderna para jóvenes',
+		ubicacion: 'El Alto, Villa Adela',
+		usuario_nombre: 'Carlos Mendoza',
+		usuario_whatsapp: '+591 75555555',
+		creado_en: new Date('2024-01-12'),
+	},
+];
+
+const productosRecientes = [
+	{
+		id: 'prod-001-001',
+		nombre: 'Vestido Floral Primavera',
+		productor: 'Taller de Modas María',
+		estado: 'activo',
+		creado_en: new Date('2024-01-05'),
+	},
+	{
+		id: 'prod-002-001',
+		nombre: 'Pantalón Chino Clásico',
+		productor: 'Textiles Rodríguez',
+		estado: 'activo',
+		creado_en: new Date('2024-01-08'),
+	},
+];
+---
+
+<Layout 
+	title="Panel de Admin - Nasdix"
+	description="Gestiona productores y productos"
+>
+	<div class="max-w-7xl mx-auto">
+		<!-- Header -->
+		<div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+			<h1 class="text-3xl font-bold text-gray-900">Panel de Administración</h1>
+			<p class="text-gray-600 mt-2">Gestiona productores, productos y pedidos</p>
+		</div>
+
+		<!-- Stats -->
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+			<div class="bg-white rounded-xl shadow-lg p-6">
+				<div class="flex items-center">
+					<div class="bg-yellow-100 p-3 rounded-lg">
+						<svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+						</svg>
+					</div>
+					<div class="ml-4">
+						<p class="text-gray-500 text-sm">Productores Pendientes</p>
+						<p class="text-2xl font-bold text-gray-900">{stats.productoresPendientes}</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="bg-white rounded-xl shadow-lg p-6">
+				<div class="flex items-center">
+					<div class="bg-green-100 p-3 rounded-lg">
+						<svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+						</svg>
+					</div>
+					<div class="ml-4">
+						<p class="text-gray-500 text-sm">Productores Aprobados</p>
+						<p class="text-2xl font-bold text-gray-900">{stats.productoresAprobados}</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="bg-white rounded-xl shadow-lg p-6">
+				<div class="flex items-center">
+					<div class="bg-indigo-100 p-3 rounded-lg">
+						<svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+						</svg>
+					</div>
+					<div class="ml-4">
+						<p class="text-gray-500 text-sm">Productos Activos</p>
+						<p class="text-2xl font-bold text-gray-900">{stats.productosActivos}</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="bg-white rounded-xl shadow-lg p-6">
+				<div class="flex items-center">
+					<div class="bg-purple-100 p-3 rounded-lg">
+						<svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+						</svg>
+					</div>
+					<div class="ml-4">
+						<p class="text-gray-500 text-sm">Pedidos Totales</p>
+						<p class="text-2xl font-bold text-gray-900">{stats.pedidosTotales}</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Tabs -->
+		<div class="bg-white rounded-xl shadow-lg">
+			<div class="border-b">
+				<nav class="flex space-x-8 px-6">
+					<button 
+						class="tab-btn py-4 px-1 border-b-2 border-indigo-600 text-indigo-600 font-medium"
+						data-tab="pendientes"
+					>
+						Productores Pendientes
+					</button>
+					<button 
+						class="tab-btn py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium"
+						data-tab="productos"
+					>
+						Productos Recientes
+					</button>
+				</nav>
+			</div>
+
+			<!-- Productores Pendientes Tab -->
+			<div id="pendientes-tab" class="tab-content p-6">
+				{productoresPendientes.length === 0 ? (
+					<div class="text-center py-12">
+						<p class="text-gray-500">No hay productores pendientes de aprobación.</p>
+					</div>
+				) : (
+					<div class="space-y-4">
+						{productoresPendientes.map((productor) => (
+							<div class="p-6 bg-gray-50 rounded-lg">
+								<div class="flex flex-col md:flex-row md:items-start md:justify-between">
+									<div class="flex-1">
+										<h3 class="text-xl font-semibold text-gray-900 mb-2">
+											{productor.nombre_taller}
+										</h3>
+										<p class="text-gray-600 mb-4">{productor.descripcion}</p>
+										
+										<div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+											<div>
+												<p class="text-gray-500">Ubicación</p>
+												<p class="font-medium">{productor.ubicacion}</p>
+											</div>
+											<div>
+												<p class="text-gray-500">Contacto</p>
+												<p class="font-medium">{productor.usuario_nombre}</p>
+												<p class="font-medium">{productor.usuario_whatsapp}</p>
+											</div>
+											<div>
+												<p class="text-gray-500">Fecha de Registro</p>
+												<p class="font-medium">{productor.creado_en.toLocaleDateString('es-BO')}</p>
+											</div>
+										</div>
+									</div>
+
+									<div class="mt-4 md:mt-0 md:ml-6 flex flex-col space-y-2">
+										<button 
+											class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition"
+											onclick="aprobarProductor('{productor.id}')"
+										>
+											Aprobar
+										</button>
+										<button 
+											class="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition"
+											onclick="rechazarProductor('{productor.id}')"
+										>
+											Rechazar
+										</button>
+										<a 
+											href={`https://wa.me/${productor.usuario_whatsapp}`}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition text-center"
+										>
+											Contactar
+										</a>
+									</div>
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+			</div>
+
+			<!-- Productos Recientes Tab -->
+			<div id="productos-tab" class="tab-content p-6 hidden">
+				{productosRecientes.length === 0 ? (
+					<div class="text-center py-12">
+						<p class="text-gray-500">No hay productos recientes.</p>
+					</div>
+				) : (
+					<div class="space-y-4">
+						{productosRecientes.map((producto) => (
+							<div class="p-4 bg-gray-50 rounded-lg">
+								<div class="flex items-center justify-between">
+									<div>
+										<h3 class="font-semibold text-gray-900">{producto.nombre}</h3>
+										<p class="text-sm text-gray-600">{producto.productor}</p>
+										<p class="text-xs text-gray-500 mt-1">
+											Creado: {producto.creado_en.toLocaleDateString('es-BO')}
+										</p>
+									</div>
+									<div class="flex items-center space-x-2">
+										<span class={`px-3 py-1 rounded-full text-sm font-semibold ${
+											producto.estado === 'activo' 
+												? 'bg-green-100 text-green-800' 
+												: 'bg-red-100 text-red-800'
+										}`}>
+											{producto.estado === 'activo' ? 'Activo' : 'Inactivo'}
+										</span>
+										<button class="p-2 text-gray-600 hover:text-red-600 transition">
+											<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+											</svg>
+										</button>
+									</div>
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+			</div>
+		</div>
+	</div>
+</Layout>
+
+<script>
+	// Tab functionality
+	const tabBtns = document.querySelectorAll('.tab-btn');
+	const tabContents = document.querySelectorAll('.tab-content');
+
+	tabBtns.forEach(btn => {
+		btn.addEventListener('click', () => {
+			const tab = btn.getAttribute('data-tab');
+			
+			// Update button styles
+			tabBtns.forEach(b => {
+				b.classList.remove('border-indigo-600', 'text-indigo-600');
+				b.classList.add('border-transparent', 'text-gray-500');
+			});
+			btn.classList.remove('border-transparent', 'text-gray-500');
+			btn.classList.add('border-indigo-600', 'text-indigo-600');
+			
+			// Show/hide content
+			tabContents.forEach(content => {
+				content.classList.add('hidden');
+			});
+			document.getElementById(`${tab}-tab`)?.classList.remove('hidden');
+		});
+	});
+
+	// Approve producer
+	(window as any).aprobarProductor = async (productorId: string) => {
+		if (confirm('¿Estás seguro de aprobar este productor?')) {
+			try {
+				const response = await fetch(`/api/productores/${productorId}/aprobar`, {
+					method: 'POST',
+				});
+
+				if (response.ok) {
+					alert('Productor aprobado exitosamente!');
+					window.location.reload();
+				} else {
+					alert('Error al aprobar el productor.');
+				}
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error al aprobar el productor.');
+			}
+		}
+	};
+
+	// Reject producer
+	(window as any).rechazarProductor = async (productorId: string) => {
+		if (confirm('¿Estás seguro de rechazar este productor?')) {
+			try {
+				const response = await fetch(`/api/productores/${productorId}/rechazar`, {
+					method: 'POST',
+				});
+
+				if (response.ok) {
+					alert('Productor rechazado.');
+					window.location.reload();
+				} else {
+					alert('Error al rechazar el productor.');
+				}
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error al rechazar el productor.');
+			}
+		}
+	};
+</script>

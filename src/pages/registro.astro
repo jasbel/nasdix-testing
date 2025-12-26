@@ -1,0 +1,163 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout 
+	title="Registro - Nasdix"
+	description="Regístrate en Nasdix como productor o cliente"
+>
+	<div class="max-w-md mx-auto">
+		<div class="bg-white rounded-xl shadow-lg p-8">
+			<div class="text-center mb-8">
+				<h1 class="text-3xl font-bold text-gray-900">Registro</h1>
+				<p class="text-gray-600 mt-2">Únete a la comunidad de Nasdix</p>
+			</div>
+
+			<form id="registerForm" class="space-y-6">
+				<div>
+					<label class="block text-sm font-medium text-gray-700 mb-2">
+						Tipo de Cuenta *
+					</label>
+					<select 
+						name="tipo"
+						required
+						class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+					>
+						<option value="">Selecciona un tipo</option>
+						<option value="productor">Productor (Vendedor)</option>
+						<option value="cliente">Cliente (Comprador)</option>
+					</select>
+				</div>
+
+				<div>
+					<label class="block text-sm font-medium text-gray-700 mb-2">
+						Nombre Completo *
+					</label>
+					<input 
+						type="text" 
+						name="nombre"
+						required
+						class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+						placeholder="Ej: Juan Pérez"
+					/>
+				</div>
+
+				<div>
+					<label class="block text-sm font-medium text-gray-700 mb-2">
+						WhatsApp *
+					</label>
+					<input 
+						type="tel" 
+						name="whatsapp"
+						required
+						class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+						placeholder="+591 70000000"
+					/>
+				</div>
+
+				<div id="productorFields" class="hidden space-y-4">
+					<div>
+						<label class="block text-sm font-medium text-gray-700 mb-2">
+							Nombre del Taller *
+						</label>
+						<input 
+							type="text" 
+							name="nombre_taller"
+							class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+							placeholder="Ej: Taller de Modas María"
+						/>
+					</div>
+
+					<div>
+						<label class="block text-sm font-medium text-gray-700 mb-2">
+							Descripción del Taller *
+						</label>
+						<textarea 
+							name="descripcion_taller"
+							rows="3"
+							class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+							placeholder="Describe qué tipo de ropa confeccionas..."
+						></textarea>
+					</div>
+
+					<div>
+						<label class="block text-sm font-medium text-gray-700 mb-2">
+							Ubicación *
+						</label>
+						<input 
+							type="text" 
+							name="ubicacion"
+							class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+							placeholder="Ej: La Paz, Zona Sur"
+						/>
+					</div>
+				</div>
+
+				<button 
+					type="submit"
+					class="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition"
+				>
+					Registrarse
+				</button>
+			</form>
+
+			<div class="mt-6 text-center">
+				<p class="text-gray-600">
+					¿Ya tienes cuenta? 
+					<a href="/login" class="text-indigo-600 hover:text-indigo-800 font-medium">
+						Inicia Sesión
+					</a>
+				</p>
+			</div>
+		</div>
+	</div>
+</Layout>
+
+<script>
+	const tipoSelect = document.querySelector('select[name="tipo"]') as HTMLSelectElement;
+	const productorFields = document.getElementById('productorFields') as HTMLDivElement;
+
+	tipoSelect?.addEventListener('change', () => {
+		if (tipoSelect.value === 'productor') {
+			productorFields.classList.remove('hidden');
+		} else {
+			productorFields.classList.add('hidden');
+		}
+	});
+
+	const form = document.getElementById('registerForm') as HTMLFormElement;
+	
+	form?.addEventListener('submit', async (e: Event) => {
+		e.preventDefault();
+		
+		const formData = new FormData(form);
+		const data = {
+			tipo: formData.get('tipo'),
+			nombre: formData.get('nombre'),
+			whatsapp: formData.get('whatsapp'),
+			nombre_taller: formData.get('nombre_taller'),
+			descripcion_taller: formData.get('descripcion_taller'),
+			ubicacion: formData.get('ubicacion'),
+		};
+
+		try {
+			const response = await fetch('/api/registro', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(data),
+			});
+
+			if (response.ok) {
+				alert('Registro exitoso! Revisa tu WhatsApp para verificar tu cuenta.');
+				window.location.href = '/login';
+			} else {
+				alert('Error al registrarse. Por favor intenta nuevamente.');
+			}
+		} catch (error) {
+			console.error('Error:', error);
+			alert('Error al registrarse. Por favor intenta nuevamente.');
+		}
+	});
+</script>

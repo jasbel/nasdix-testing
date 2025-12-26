@@ -1,11 +1,276 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Fetch data from API
+const response = await fetch('http://localhost:4321/api/productos');
+const productos = await response.json();
+
+const productoresResponse = await fetch('http://localhost:4321/api/productores');
+const productores = await productoresResponse.json();
+
+// Filtrar productos solo de productores aprobados
+const productosActivos = productos.filter((p: any) => 
+	p.estado === 'activo' && 
+	productores.some((prod: any) => prod.id === p.productor_id && prod.estado === 'aprobado')
+);
 ---
 
-<Layout>
-	<Welcome />
+<Layout 
+	title="Catálogo - Nasdix" 
+	description="Descubre ropa artesanal de talleres familiares en Bolivia. Compra directa de productores locales con pago QR seguro."
+>
+	<!-- Hero Section -->
+	<section class="relative bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 overflow-hidden">
+		<div class="absolute inset-0 bg-black opacity-10"></div>
+		<div class="absolute inset-0">
+			<div class="absolute top-20 left-10 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+			<div class="absolute top-40 right-10 w-72 h-72 bg-indigo-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-delay: 1s"></div>
+		</div>
+		
+		<div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+			<div class="text-center">
+				<h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6 leading-tight drop-shadow-lg">
+					Ropa Artesanal<br class="hidden md:inline" />Directo del Productor
+				</h1>
+				<p class="text-xl md:text-2xl text-indigo-100 mb-10 max-w-3xl mx-auto leading-relaxed">
+					Conectamos talleres familiares contigo. Sin intermediarios, con confianza.
+				</p>
+				<div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+					<a 
+						href="#catalogo" 
+						class="group relative px-8 py-4 bg-white text-indigo-600 rounded-xl font-bold text-lg hover:bg-indigo-50 transition-all duration-300 shadow-2xl hover:shadow-3xl hover:-translate-y-1"
+					>
+						<span class="relative z-10">Ver Catálogo</span>
+						<div class="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+						<span class="relative z-10 group-hover:text-white transition-colors duration-300">Ver Catálogo</span>
+					</a>
+					<a 
+						href="/sobre-nosotros" 
+						class="group relative px-8 py-4 bg-transparent border-2 border-white text-white rounded-xl font-bold text-lg hover:bg-white hover:text-indigo-600 transition-all duration-300"
+					>
+						Cómo Funciona
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Buscador -->
+	<section class="py-12 bg-gray-50">
+		<div class="max-w-3xl mx-auto px-4">
+			<div class="relative group">
+				<input 
+					type="text" 
+					placeholder="Buscar productos por nombre, descripción o categoría..." 
+					class="w-full px-6 py-5 text-lg rounded-2xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none transition-all duration-300 shadow-lg"
+					id="searchInput"
+				/>
+				<div class="absolute right-4 top-1/2 -translate-y-1/2">
+					<svg class="w-8 h-8 text-gray-400 group-focus-within:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+					</svg>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Catálogo de Productos -->
+	<section id="catalogo" class="py-16 bg-white">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="flex items-center justify-between mb-12">
+				<h2 class="text-4xl font-bold text-gray-900">
+					Catálogo de Productos
+				</h2>
+				<span class="text-gray-500 text-lg">
+					{productosActivos.length} productos
+				</span>
+			</div>
+			
+			{productosActivos.length === 0 ? (
+				<div class="text-center py-20">
+					<div class="inline-flex items-center justify-center w-24 h-24 bg-gray-100 rounded-full mb-6">
+						<svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10l-8-4m0-10L4 7"/>
+						</svg>
+					</div>
+					<p class="text-xl text-gray-600">No hay productos disponibles en este momento.</p>
+					<p class="text-gray-500 mt-2">Vuelve pronto para ver nuevos productos.</p>
+				</div>
+			) : (
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+					{productosActivos.map((producto: any) => {
+						const productor = productores.find((p: any) => p.id === producto.productor_id);
+						const imagen = producto.imagenes && producto.imagenes.length > 0 
+							? producto.imagenes[0] 
+							: 'https://via.placeholder.com/400x300?text=Producto';
+						
+						return (
+							<div class="group bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-indigo-200">
+								<div class="relative overflow-hidden">
+									<img 
+										src={imagen} 
+										alt={producto.nombre}
+										class="w-full h-72 object-cover transform group-hover:scale-110 transition-transform duration-700"
+									/>
+									<div class="absolute top-4 right-4">
+										<span class={`inline-flex items-center px-4 py-2 rounded-full text-sm font-bold shadow-lg ${
+											producto.disponibilidad === 'en_stock' 
+												? 'bg-gradient-to-r from-green-400 to-green-500 text-white' 
+												: producto.disponibilidad === 'agotado'
+												? 'bg-gradient-to-r from-red-400 to-red-500 text-white'
+												: 'bg-gradient-to-r from-yellow-400 to-yellow-500 text-white'
+										}`}>
+											{producto.disponibilidad === 'en_stock' 
+												? 'En Stock' 
+												: producto.disponibilidad === 'agotado'
+												? 'Agotado'
+												: 'Por Encargo'}
+										</span>
+									</div>
+									<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+								</div>
+								
+								<div class="p-6">
+									<div class="flex items-center justify-between mb-3">
+										<span class="text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+											{productor?.nombre_taller || 'Taller'}
+										</span>
+										<span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+											{producto.categoria}
+										</span>
+									</div>
+									
+									<h3 class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-indigo-600 transition-colors">
+										{producto.nombre}
+									</h3>
+									
+									<p class="text-gray-600 mb-4 line-clamp-2 leading-relaxed">
+										{producto.descripcion}
+									</p>
+									
+									<div class="flex items-center justify-between">
+										<span class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
+											Bs. {producto.precio}
+										</span>
+										<a 
+											href={`/producto/${producto.id}`}
+											class="group/btn inline-flex items-center px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1"
+										>
+											<svg class="w-5 h-5 mr-2 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+											</svg>
+											Ver Detalle
+										</a>
+									</div>
+								</div>
+							</div>
+						);
+					})}
+				</div>
+			)}
+		</div>
+	</section>
+
+	<!-- Cómo Funciona -->
+	<section class="py-20 bg-gradient-to-br from-gray-50 to-gray-100">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<h2 class="text-4xl font-bold text-center text-gray-900 mb-16">
+				Cómo Funciona
+			</h2>
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+				<div class="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-indigo-200">
+					<div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+						<svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+						</svg>
+					</div>
+					<h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-indigo-600 transition-colors">
+						1. Busca
+					</h3>
+					<p class="text-gray-600 leading-relaxed text-lg">
+						Explora nuestro catálogo de productos artesanales de talleres locales.
+					</p>
+				</div>
+				
+				<div class="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-indigo-200">
+					<div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+						<svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+						</svg>
+					</div>
+					<h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-green-600 transition-colors">
+						2. Paga con QR
+					</h3>
+					<p class="text-gray-600 leading-relaxed text-lg">
+						Genera un código QR seguro y paga desde tu app bancaria.
+					</p>
+				</div>
+				
+				<div class="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-indigo-200">
+					<div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+						<svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+						</svg>
+					</div>
+					<h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-pink-600 transition-colors">
+						3. Coordina por WhatsApp
+					</h3>
+					<p class="text-gray-600 leading-relaxed text-lg">
+						Contacta directamente con el productor para coordinar la entrega.
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- CTA Section -->
+	<section class="py-20 bg-gradient-to-r from-indigo-600 to-purple-600">
+		<div class="max-w-4xl mx-auto px-4 text-center">
+			<h2 class="text-4xl font-bold text-white mb-6">
+				¿Eres Productor?
+			</h2>
+			<p class="text-xl text-indigo-100 mb-8 max-w-2xl mx-auto">
+				Únete a Nasdix y comienza a vender tus productos artesanales directamente a clientes sin intermediarios.
+			</p>
+			<a 
+				href="/registro"
+				class="inline-flex items-center px-10 py-5 bg-white text-indigo-600 rounded-2xl font-bold text-xl hover:bg-indigo-50 transition-all duration-300 shadow-2xl hover:shadow-3xl hover:-translate-y-1"
+			>
+				Regístrate como Productor
+			</a>
+		</div>
+	</section>
 </Layout>
+
+<script>
+	function searchProducts() {
+		const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+		if (!searchInput) return;
+		
+		const searchTerm = searchInput.value.toLowerCase();
+		const cards = document.querySelectorAll('#catalogo > div > div > div');
+		
+		cards.forEach(card => {
+			const title = card.querySelector('h3')?.textContent?.toLowerCase() || '';
+			const description = card.querySelector('p')?.textContent?.toLowerCase() || '';
+			const category = card.querySelector('.bg-gray-100')?.textContent?.toLowerCase() || '';
+			
+			if (title.includes(searchTerm) || description.includes(searchTerm) || category.includes(searchTerm)) {
+				(card as HTMLElement).style.display = 'block';
+			} else {
+				(card as HTMLElement).style.display = 'none';
+			}
+		});
+	}
+
+	// Permitir búsqueda con Enter
+	document.getElementById('searchInput')?.addEventListener('keypress', (e) => {
+		if (e.key === 'Enter') {
+			searchProducts();
+		}
+	});
+
+	// Búsqueda en tiempo real
+	document.getElementById('searchInput')?.addEventListener('input', searchProducts);
+</script>
